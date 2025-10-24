@@ -1,5 +1,7 @@
 import json
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 from django.contrib.auth.models import User
 
 class UserGameProfile(models.Model):
@@ -8,6 +10,11 @@ class UserGameProfile(models.Model):
     def __str__(self):
         return f"{self.user.username}'s Game Profile"
     
+@receiver(post_save, sender=User)
+def create_user_game_profile(sender, instance, created, **kwargs):
+    if created:
+        UserGameProfile.objects.create(user=instance)
+
 class ScanResult(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="scans")
     target = models.CharField(max_length=255)
