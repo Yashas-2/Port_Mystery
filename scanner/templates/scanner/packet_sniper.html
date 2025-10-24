@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+{% block title %}Bubble Pop - PortMystery{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Exo+2:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    background-color: #0f172a;
+    font-family: 'Exo 2', sans-serif;
+    color: white;
+  }
+
+  .game-title {
+    font-family: 'Orbitron', sans-serif;
+    color: #60a5fa;
+    font-size: 2.8rem;
+    text-shadow: 0 0 20px rgba(96,165,250,0.7);
+  }
+
+  .game-container {
+    width: 100%;
+    max-width: 800px;
+    height: 500px;
+    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    border: 2px solid #334155;
+    border-radius: 20px;
+    margin: 20px auto;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(96,165,250,0.4);
+    cursor: crosshair;
+  }
+
+  .game-bubble {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    line-height: 60px;
+    text-align: center;
+    border-radius: 50%;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.1s ease-out, opacity 0.1s ease-out;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    box-shadow: 0 0 15px rgba(255,255,255,0.3);
+  }
+
+  .game-bubble.good {
+    background: radial-gradient(circle at 30% 30%, #22c55e, #15803d);
+  }
+
+  .game-bubble.bad {
+    background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b);
+  }
+
+  .game-bubble.pop {
+    animation: popOut 0.3s forwards;
+    pointer-events: none;
+  }
+
+  @keyframes popOut {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.3); }
+  }
+
+  .health-bar-container {
+    width: 150px;
+    height: 20px;
+    background-color: #334155;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #4f46e5;
+    box-shadow: 0 0 15px rgba(79,70,229,0.6);
+  }
+
+  .health-bar {
+    height: 100%;
+    width: 100%;
+    background-color: #22c55e;
+    transition: width 0.3s ease-out, background-color 0.3s ease-out;
+  }
+
+  .health-bar.medium { background-color: #eab308; }
+  .health-bar.low { background-color: #ef4444; }
+
+  .game-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15,23,42,0.95);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-family: 'Exo 2', sans-serif;
+    z-index: 100;
+    border-radius: 20px;
+  }
+
+  .game-overlay h3 {
+    font-size: 3rem;
+    color: #60a5fa;
+    text-shadow: 0 0 25px rgba(96,165,250,0.8);
+    margin-bottom: 1.5rem;
+  }
+
+  .play-btn {
+    margin-top: 25px;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    background-color: #3b82f6;
+    color: white;
+    border-radius: 10px;
+    transition: background 0.3s;
+  }
+  .play-btn:hover { background-color: #2563eb; }
+
+  .text-info {
+    font-size: 1.1rem;
+    color: #94a3b8;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="text-center mt-4">
+  <h2 class="game-title">🫧 Bubble Pop</h2>
+  <p class="text-info mb-4">Pop the red bubbles to earn points! Avoid popping green ones.</p>
+
+  <div class="flex justify-between items-center max-w-xl mx-auto mb-4 px-4">
+    <div class="text-xl font-bold text-indigo-300">Score: <span id="score">0</span></div>
+    <div class="flex items-center space-x-2">
+      <span class="text-xl font-bold text-green-400">Health:</span>
+      <div class="health-bar-container">
+        <div id="health-bar" class="health-bar"></div>
+      </div>
+    </div>
+    <div class="text-xl font-bold text-pink-400">Time: <span id="time">60</span>s</div>
+  </div>
+
+  <div id="game-area" class="game-container">
+    <div id="game-overlay" class="game-overlay" style="display:none;">
+      <h3 id="overlay-message">Game Over!</h3>
+      <p id="overlay-final-score" class="text-xl mb-2">Final Score: 0</p>
+      <p id="overlay-badges" class="text-yellow-300 mb-4"></p>
+      <p id="save-status" class="text-sm text-green-400 mb-6"></p>
+      <button id="save-score-button" class="play-btn bg-green-600 hover:bg-green-500">Save Score & Get Badges</button>
+      <button id="restart-button" class="play-btn mt-4">Play Again</button>
+      <a href="{% url 'scanner:mystery_arena' %}" class="play-btn bg-gray-600 hover:bg-gray-500 mt-4">Back to Arena</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const gameArea = document.getElementById('game-area');
+  const scoreDisplay = document.getElementById('score');
+  const healthBar = document.getElementById('health-bar');
+  const timeDisplay = document.getElementById('time');
+  const overlay = document.getElementById('game-overlay');
+  const overlayMsg = document.getElementById('overlay-message');
+  const overlayScore = document.getElementById('overlay-final-score');
+  const saveStatus = document.getElementById('save-status');
+  const overlayBadges = document.getElementById('overlay-badges');
+  const restartButton = document.getElementById('restart-button');
+  const saveScoreButton = document.getElementById('save-score-button');
+
+  let score = 0, health = 100, timeLeft = 60, dangerousHits = 0;
+  let running = false;
+  let bubbleInterval, timerInterval, animationFrame;
+  let startTime;
+
+  // ✅ Cookie helper
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let cookie of cookies) {
+        cookie = cookie.trim();
+        if (cookie.startsWith(name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  // ✅ Game functions
+  function updateScore(amount) {
+    score += amount;
+    scoreDisplay.textContent = score;
+  }
+
+  function updateHealth(amount) {
+    health += amount;
+    if (health > 100) health = 100;
+    if (health < 0) health = 0;
+    healthBar.style.width = health + '%';
+    if (health <= 25) healthBar.className = 'health-bar low';
+    else if (health <= 50) healthBar.className = 'health-bar medium';
+    else healthBar.className = 'health-bar';
+    if (health === 0) endGame();
+  }
+
+  function createBubble() {
+    if (!running) return;
+    const bubble = document.createElement('div');
+    const isBad = Math.random() < 0.6;
+    bubble.className = 'game-bubble ' + (isBad ? 'bad' : 'good');
+    bubble.textContent = isBad ? '💣' : '💧';
+    bubble.dataset.bad = isBad;
+    bubble.style.left = Math.random() * (gameArea.offsetWidth - 60) + 'px';
+    bubble.style.top = '-60px';
+    gameArea.appendChild(bubble);
+
+    bubble.addEventListener('click', function() {
+      if (!running) return;
+      this.classList.add('pop');
+      if (isBad) {
+        updateScore(10);
+        dangerousHits++;
+      } else {
+        updateScore(-10);
+        updateHealth(-15);
+      }
+      setTimeout(() => this.remove(), 300);
+    });
+  }
+
+  function moveBubbles() {
+    if (!running) return;
+    document.querySelectorAll('.game-bubble:not(.pop)').forEach(bubble => {
+      const top = parseFloat(bubble.style.top);
+      bubble.style.top = top + 2 + 'px';
+      if (top > gameArea.offsetHeight) {
+        if (bubble.dataset.bad === 'true') updateHealth(-25);
+        bubble.remove();
+      }
+    });
+    animationFrame = requestAnimationFrame(moveBubbles);
+  }
+
+  // ✅ Start Game
+  function startGame() {
+    overlay.style.display = 'none';
+    score = 0;
+    health = 100;
+    timeLeft = 60;
+    dangerousHits = 0;
+    running = true;
+    startTime = Date.now();
+    scoreDisplay.textContent = 0;
+    timeDisplay.textContent = 60;
+    healthBar.style.width = '100%';
+    document.querySelectorAll('.game-bubble').forEach(b => b.remove());
+
+    // Start loops
+    clearInterval(bubbleInterval);
+    clearInterval(timerInterval);
+    cancelAnimationFrame(animationFrame);
+
+    bubbleInterval = setInterval(createBubble, 1000);
+    timerInterval = setInterval(() => {
+      if (!running) return;
+      timeLeft--;
+      timeDisplay.textContent = timeLeft;
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+    animationFrame = requestAnimationFrame(moveBubbles);
+    createBubble();
+  }
+
+  // ✅ End Game
+  function endGame() {
+    running = false;
+    clearInterval(bubbleInterval);
+    clearInterval(timerInterval);
+    cancelAnimationFrame(animationFrame);
+    
+    overlay.style.display = 'flex';
+    overlayMsg.textContent = 'Game Over!';
+    overlayScore.textContent = 'Final Score: ' + score;
+    overlayBadges.textContent = '';
+    saveStatus.textContent = '';
+    saveScoreButton.disabled = false;
+    saveScoreButton.style.display = 'block';
+  }
+
+  // ✅ Save Score
+  function saveScoreAndGetBadges() {
+    fetch("{% url 'scanner:save_score' %}", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken')
+      },
+      body: JSON.stringify({
+        game: 'bubble_pop',
+        score: score,
+        dangerous_hits: dangerousHits,
+        time_survived: Math.floor((Date.now() - startTime) / 1000)
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.unlocked_badges && data.unlocked_badges.length > 0) {
+        overlayBadges.textContent = `Badges Unlocked: ${data.unlocked_badges.join(', ')}`;
+        saveStatus.textContent = 'New badges awarded! Check your profile.';
+      } else {
+        saveStatus.textContent = 'Score saved successfully!';
+      }
+      saveScoreButton.disabled = true;
+      saveScoreButton.style.display = 'none'; // Hide after saving
+    })
+    .catch(err => console.error('Error saving score:', err));
+  }
+
+  // ✅ Buttons
+  restartButton.addEventListener('click', startGame);
+  saveScoreButton.addEventListener('click', saveScoreAndGetBadges);
+
+  // ✅ Automatically start once page loads
+  startGame();
+});
+</script>
+{% endblock %}

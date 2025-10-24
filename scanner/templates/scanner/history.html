@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+  .history-title {
+    text-align: center;
+    color: #818cf8;
+    margin-bottom: 40px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 2.5rem; /* Larger font size */
+    text-transform: uppercase; /* More commanding text */
+    letter-spacing: 2px; /* Stylish spacing */
+    text-shadow: 0 0 10px rgba(129, 140, 248, 0.4); /* Subtle glow effect */
+  }
+  .history-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s ease-in-out;
+  }
+  .history-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    border-color: #4f46e5;
+  }
+  .scan-target {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #e2e8f0;
+  }
+  .scan-date {
+    font-size: 0.9rem;
+    color: #94a3b8;
+  }
+</style>
+
+<div class="content-box floating-glow">
+  <h2 class="history-title">Scan History</h2>
+  {% for scan in scans %}
+    <div class="history-card">
+      <div>
+        <div class="scan-target">{{ scan.target }}</div>
+        <div class="scan-date">{{ scan.date|date:"F d, Y, P" }}</div>
+      </div>
+      <a href="{% url 'scanner:scan_detail' scan.id %}" class="btn btn-primary">View Details</a>
+    </div>
+  {% empty %}
+    <p class="text-center text-muted">No scan history found.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

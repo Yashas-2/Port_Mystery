@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Mystery Arena - PortMystery{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Exo+2:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  .arena-title {
+    font-family: 'Orbitron', sans-serif;
+    color: #f472b6; /* Pink */
+    font-size: 2.5rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px rgba(244, 114, 182, 0.6);
+  }
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    color: #818cf8; /* Indigo */
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(129, 140, 248, 0.3);
+    text-shadow: 0 0 10px rgba(129, 140, 248, 0.4);
+  }
+  .game-card, .badge-table {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 25px;
+    transition: all 0.3s ease;
+  }
+  .game-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.4);
+    border-color: #4f46e5;
+  }
+  .game-card h4 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    color: #a5b4fc;
+    margin-bottom: 10px;
+  }
+  .play-btn {
+    background: linear-gradient(90deg, #ec4899, #8b5cf6);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: bold;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(236, 72, 153, 0.4);
+  }
+  .play-btn:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 0 35px rgba(236, 72, 153, 0.7);
+  }
+  .badge-table th {
+    background: rgba(79, 70, 229, 0.2);
+    color: #c4b5fd;
+    padding: 12px;
+    text-align: left;
+  }
+  .badge-table td {
+    padding: 12px;
+    border-top: 1px solid #334155;
+  }
+</style>
+
+<div class="content-box floating-glow text-center">
+  <h2 class="arena-title">Mystery Arena</h2>
+  <p class="text-gray-400 max-w-2xl mx-auto mb-10">
+   
+  </p>
+
+  <!-- Mini Games Section -->
+  <div class="text-left mb-12 max-w-2xl mx-auto">
+    <h3 class="section-title">Mini Game</h3>
+    <div class="grid md:grid-cols-1 gap-8">
+      <!-- Packet Sniper -->
+      <div class="game-card">
+        <h4>🫧 Bubble Pop</h4>
+        <p class="text-gray-400 mb-4">
+          Malicious packets fly across the screen. Click the dangerous ones (e.g., :22, :445) to destroy them and score points.
+          Let the safe ones (e.g., :80, :443) pass through your firewall. Don't let too many dangerous packets slip by!
+        </p>
+        <p class="text-gray-300 mb-4">
+          <strong>Goal:</strong> Achieve the highest score by protecting your network.
+        </p>
+        <a href="{% url 'scanner:packet_sniper' %}" class="play-btn inline-block">Play Now</a>
+      </div>
+      <!-- Add more games here as you create them -->
+    </div>
+  </div>
+
+  <!-- Badge System Section -->
+  <div class="text-left">
+    <h3 class="section-title">🏅 Badge System</h3>
+    <p class="text-gray-400 mb-4">Earn these special badges by mastering the games in the arena!</p>
+    <div class="badge-table overflow-x-auto">
+      <table class="min-w-full">
+        <thead>
+          <tr>
+            <th>Badge Name</th>
+            <th>Condition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Game-specific badges -->
+          <tr>
+            <td>💎 Treasure Hunter</td>
+            <td>Score 100+ points in Bubble Pop.</td>
+          </tr>
+          <tr>
+            <td>⚔️ Elite Warrior</td>
+            <td>Hit 50 dangerous bubbles in Bubble Pop.</td>
+          </tr>
+          <tr>
+            <td>⏳ 1st Quester</td>
+            <td>Survive the full 60 seconds in Bubble Pop.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

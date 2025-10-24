@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .tips-title {
+    text-align: center;
+    color: #818cf8;
+    margin-bottom: 40px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 2.5rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(129, 140, 248, 0.4);
+  }
+  .tip-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    color: #e2e8f0;
+  }
+  .tip-card h3 {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #c7d2fe;
+    margin-bottom: 15px;
+  }
+</style>
+
+<div class="content-box floating-glow">
+    <h2 class="tips-title">Security Tips</h2>
+
+    <div class="tip-card">
+        <h3>Principle of Least Privilege</h3>
+        <p>Only open ports that are absolutely necessary for your application to function. Every open port is a potential entry point for an attacker. Regularly review your firewall rules to close any unneeded ports.</p>
+    </div>
+
+    <div class="tip-card">
+        <h3>Keep Software Updated</h3>
+        <p>Services running on open ports (like SSH, FTP, or web servers) must be kept up-to-date. Vulnerabilities are discovered in software all the time, and patches are released to fix them. Regular updates are one of the most effective security measures.</p>
+    </div>
+</div>
+{% endblock %}

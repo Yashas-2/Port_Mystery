@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  .info-title {
+    text-align: center;
+    color: #818cf8;
+    margin-bottom: 40px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 2.5rem; /* Larger font size */
+    text-transform: uppercase; /* More commanding text */
+    letter-spacing: 2px; /* Stylish spacing */
+    text-shadow: 0 0 10px rgba(129, 140, 248, 0.4); /* Subtle glow effect */
+  }
+  .interface-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    color: #e2e8f0;
+  }
+  .interface-name {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #c7d2fe;
+    margin-bottom: 15px;
+  }
+</style>
+
+<div class="content-box floating-glow">
+    <h2 class="info-title">Local Network Interfaces</h2>
+    
+    {% for interface in network_interfaces %}
+    <div class="interface-card">
+        <div class="interface-name">{{ interface.name }}</div>
+        <p><strong>IP Address:</strong> <code>{{ interface.ip_address }}</code></p>
+        <p><strong>Netmask:</strong> <code>{{ interface.netmask }}</code></p>
+    </div>
+    {% empty %}
+        <div class="alert alert-warning text-center">
+            <p><strong>Could not retrieve network information.</strong></p>
+            <p>Please ensure the 'psutil' library is installed in your virtual environment (`pip install psutil`) and the server has been restarted.</p>
+            {% if error_message %}<p class="mt-2"><strong>Details:</strong> {{ error_message }}</p>{% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

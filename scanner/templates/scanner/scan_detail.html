@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .detail-header {
+    text-align: center;
+    color: #818cf8;
+    margin-bottom: 30px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 2.5rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(129, 140, 248, 0.4);
+  }
+  .accordion-item {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden; /* Ensures content stays within rounded corners */
+  }
+  .accordion-header {
+    padding: 15px 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 0.2s;
+  }
+  .accordion-header:hover {
+    background-color: #1c2a41;
+  }
+  .accordion-content {
+    padding: 0 20px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+  }
+  .accordion-content .content-inner {
+    padding-bottom: 20px;
+  }
+  .port-info {
+    font-size: 1.1rem;
+    font-weight: bold;
+  }
+  .risk-badge {
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5); /* Adds depth to text */
+  }
+  .risk-Critical, .risk-High { background-color: #dc2626; } /* Red */
+  .risk-Medium { background-color: #eab308; } /* Yellow */
+  .risk-Low { background-color: #22c55e; } /* Bright Green */
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<div class="content-box floating-glow">
+  <h2 class="detail-header">Scan Details for {{ scan.target }}</h2>
+  <p class="text-center mb-4">Scanned on: {{ scan.date|date:"F d, Y, P" }}</p>
+
+  <!-- Chart Container -->
+  <div class="chart-container" style="position: relative; height:200px; width:100%; max-width: 600px; margin: auto; margin-bottom: 40px;">
+    <canvas id="riskChart"></canvas>
+  </div>
+
+
+  <div id="scan-accordion">
+    {% for result in results %}
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <span class="port-info">Port {{ result.port }} - {{ result.service }}</span>
+        <span class="risk-badge risk-{{ result.risk }}">{{ result.risk }}</span>
+      </div>
+      <div class="accordion-content">
+        <div class="content-inner">
+          <p><strong>Explanation:</strong> {{ result.explain }}</p>
+          <p><strong>Recommendation:</strong> <code>{{ result.fix }}</code></p>
+          <a href="{% url 'scanner:chatbot' %}?message=Explain port {{ result.port }} and how to secure it" class="btn btn-info btn-sm mt-2">Ask Porty for help</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-center text-muted">No open ports were found in this scan.</p>
+    {% endfor %}
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="{% url 'scanner:history' %}" class="btn btn-secondary">Back to History</a>
+    <a href="{% url 'scanner:report' scan.id %}" class="btn btn-primary">View Full Report</a>
+  </div>
+</div>
+
+{{ results|json_script:"results-data" }}
+
+<script>
+  // Accordion script
+  document.addEventListener('DOMContentLoaded', function () {
+    const accordionHeaders = document.querySelectorAll('.accordion-header');
+    accordionHeaders.forEach(header => {
+      header.addEventListener('click', function () {
+        const content = this.nextElementSibling;
+        this.classList.toggle('active');
+        if (content.style.maxHeight) {
+          content.style.maxHeight = null;
+        } else {
+          content.style.maxHeight = content.scrollHeight + 'px';
+        }
+      });
+    });
+
+    // Chart.js script
+    const resultsData = JSON.parse(document.getElementById('results-data').textContent);
+
+    const riskCounts = {
+        'High': 0,
+        'Medium': 0,
+        'Low': 0,
+        'Critical': 0
+    };
+
+    resultsData.forEach(result => {
+        if (result.risk in riskCounts) {
+            riskCounts[result.risk]++;
+        }
+    });
+
+    const chartData = {
+        labels: ['High/Critical', 'Medium', 'Low'],
+        datasets: [{
+            data: [
+                riskCounts['Critical'] + riskCounts['High'], 
+                riskCounts['Medium'], 
+                riskCounts['Low']
+            ],
+            backgroundColor: [
+                '#dc2626', // Brighter Red for High/Critical
+                '#facc15', // Classic Yellow for Medium
+                '#22c55e'  // Bright Green for Low
+            ],
+            hoverBackgroundColor: [
+                '#ef4444',
+                '#fde047', // Lighter Yellow for hover
+                '#4ade80'
+            ],
+            borderColor: '#1e293b',
+            borderWidth: 4,
+            hoverBorderColor: '#334155'
+        }]
+    };
+
+    const ctx = document.getElementById('riskChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: chartData,
+        options: {
+            indexAxis: 'y', // This makes it a horizontal bar chart
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#94a3b8',
+                        stepSize: 1 // Ensure we only show whole numbers for counts
+                    },
+                    grid: {
+                        color: '#334155'
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: '#e2e8f0',
+                        font: { size: 14 }
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false // The labels on the axis are clear enough
+                },
+                title: {
+                    display: true,
+                    text: 'Risk Summary by Open Ports',
+                    color: '#c7d2fe',
+                    font: {
+                        size: 18,
+                        family: "'Exo 2', sans-serif"
+                    },
+                    padding: {
+                        bottom: 25
+                    }
+                }
+            }
+        }
+    });
+  });
+</script>
+{% endblock %}

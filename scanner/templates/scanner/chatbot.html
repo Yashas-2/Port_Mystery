@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .chat-container {
+    /* The .content-box class handles the main container styles */
+    display: flex;
+    flex-direction: column;
+    height: 75vh; /* Set a fixed height for the container */
+  }
+  .chat-title {
+    text-align: center;
+    color: #818cf8;
+    margin-bottom: 20px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 2.5rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(129, 140, 248, 0.4);
+  }
+  .chat-window {
+    flex-grow: 1;
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 20px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+  }
+  .message {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+  }
+  .message .author {
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+  }
+  .message .text {
+    padding: 10px 15px;
+    border-radius: 15px;
+    max-width: 80%;
+  }
+  .user-message {
+    align-items: flex-end;
+  }
+  .user-message .author { color: #a5b4fc; }
+  .user-message .text {
+    background: #4f46e5;
+    color: #fff;
+  }
+  .bot-message {
+    align-items: flex-start;
+  }
+  .bot-message .author { color: #818cf8; }
+  .bot-message .text {
+    background: #334155;
+    color: #e2e8f0;
+  }
+  .chat-form {
+    display: flex;
+  }
+  .chat-input {
+    flex-grow: 1;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    border-radius: 8px 0 0 8px;
+    padding: 10px 15px;
+  }
+  .chat-input:focus {
+    outline: none;
+    border-color: #4f46e5;
+  }
+  .chat-submit {
+    border-radius: 0 8px 8px 0;
+  }
+</style>
+
+<div class="content-box floating-glow chat-container">
+  <h2 class="chat-title">Chat with Porty</h2>
+  <div class="chat-window" id="chat-window">
+    <div class="message bot-message">
+      <div class="author">Porty</div>
+      <div class="text">Hello! I'm Porty, your cybersecurity assistant. How can I help you understand your scan results today?</div>
+    </div>
+  </div>
+  <form id="chat-form" class="chat-form">
+    {% csrf_token %}
+    <input type="text" id="chat-input" class="chat-input" placeholder="Ask about a port, service, or vulnerability..." autocomplete="off" required>
+    <button type="submit" class="btn btn-primary chat-submit">Send</button>
+  </form>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const chatWindow = document.getElementById('chat-window');
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    function addMessage(author, text, authorClass) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${authorClass}`;
+      messageDiv.innerHTML = `<div class="author">${author}</div><div class="text">${text}</div>`;
+      chatWindow.appendChild(messageDiv);
+      chatWindow.scrollTop = chatWindow.scrollHeight; // Auto-scroll to bottom
+    }
+
+    chatForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const userMessage = chatInput.value.trim();
+      if (!userMessage) return;
+
+      addMessage('You', userMessage, 'user-message');
+      chatInput.value = '';
+
+      try {
+        const response = await fetch("{% url 'scanner:api_chat' %}", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+          },
+          body: JSON.stringify({ message: userMessage })
+        });
+
+        const data = await response.json();
+        const botReply = data.reply || data.error || "Sorry, something went wrong.";
+        addMessage('Porty', botReply, 'bot-message');
+
+      } catch (error) {
+        addMessage('Porty', 'Error connecting to the server. Please try again later.', 'bot-message');
+      }
+    });
+  });
+</script>
+{% endblock %}

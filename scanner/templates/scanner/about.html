@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}About Us - PortMystery{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Exo+2:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    font-family: 'Exo 2', sans-serif;
+  }
+
+  /* Headings */
+  .about-title {
+    font-family: 'Orbitron', sans-serif;
+    color: #f472b6;
+    font-size: 3rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 25px rgba(244, 114, 182, 0.7);
+  }
+
+  .subtitle {
+    color: #a5b4fc;
+    text-align: center;
+    font-size: 1.2rem;
+    max-width: 700px;
+    margin: 0 auto 3rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    color: #818cf8;
+    font-size: 1.8rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-top: 3rem;
+    margin-bottom: 1.2rem;
+    border-bottom: 1px solid rgba(129, 140, 248, 0.3);
+    text-shadow: 0 0 10px rgba(129, 140, 248, 0.5);
+  }
+
+  /* Feature Cards */
+  .feature-card {
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.8rem;
+    transition: all 0.3s ease;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-6px);
+    border-color: #8b5cf6;
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.4);
+  }
+
+  .feature-icon {
+    font-size: 2.5rem;
+    flex-shrink: 0;
+  }
+
+  /* Team Section */
+  .team-card {
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    border: 1px solid #4f46e5;
+    box-shadow: 0 0 35px rgba(79, 70, 229, 0.5);
+    transition: all 0.3s ease;
+    max-width: 300px;
+  }
+
+  .team-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 50px rgba(79, 70, 229, 0.7);
+  }
+
+  .team-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.75rem;
+    color: #a5b4fc;
+  }
+
+  .team-role {
+    color: #f472b6;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .team-desc {
+    color: #9ca3af;
+    font-size: 0.95rem;
+  }
+
+  /* Spacing & Glow */
+  .content-box {
+    max-width: 900px;
+    padding: 2rem; /* Reduced padding slightly to accommodate margin */
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-box floating-glow">
+
+  <!-- 🌌 Title -->
+  <h1 class="about-title">About PortMystery</h1>
+  <p class="subtitle">
+    A futuristic platform blending cybersecurity learning with gamified challenges — where exploration, curiosity, and defense skills unite.
+  </p>
+
+  <!-- 🌠 Mission -->
+  <h2 class="section-title">Our Mission</h2>
+  <p class="text-gray-300 leading-relaxed mb-8">
+    At <span class="text-pink-400 font-semibold">PortMystery</span>, our mission is to make cybersecurity simple, engaging, and thrilling.  
+    We empower learners to explore network security concepts — from port scanning to threat detection — through immersive simulations and interactive games.
+  </p>
+
+  <!-- 💎 Features -->
+  <h2 class="section-title">What We Offer</h2>
+  <div class="grid md:grid-cols-1 lg:grid-cols-1 gap-6 mt-4">
+    
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <div>
+        <h3 class="font-bold text-xl text-indigo-300 mb-1">Powerful Port Scanning</h3>
+        <p class="text-gray-400">
+          Detect open ports, analyze vulnerabilities, and receive automated security insights — all through a smooth, user-friendly interface.
+        </p>
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🎮</div>
+      <div class="text-left">
+        <h3 class="font-bold text-xl text-indigo-300 mb-1">Gamified Learning Arena</h3>
+        <p class="text-gray-400">
+          Play cybersecurity-inspired mini-games like <span class="text-pink-400 font-semibold">Packet Sniper</span>. Earn badges, unlock ranks, and become a legend in the digital battlefield.
+        </p>
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <div class="text-left">
+        <h3 class="font-bold text-xl text-indigo-300 mb-1">AI-Powered Assistance</h3>
+        <p class="text-gray-400">
+          Meet <span class="text-pink-400 font-semibold">Porty</span>, your cyber companion.  
+          Ask questions, get real-time port insights, or debug scan results with AI guidance.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 🧠 Vision -->
+  <h2 class="section-title">Our Vision</h2>
+  <p class="text-gray-300 leading-relaxed mb-8">
+    We envision a world where learning about cybersecurity feels like solving a mystery — not memorizing manuals.  
+    <span class="text-indigo-400 font-semibold">PortMystery</span> is here to turn each challenge into an adventure and each scan into a story.
+  </p>
+
+  <!-- 👥 Team -->
+  <h2 class="section-title">Meet the Creator</h2>
+  <div class="flex justify-center mt-8">
+    <div class="team-card">
+      <h3 class="team-name">Techtonics</h3>
+      <p class="team-role">Lead Developer & Visionary</p>
+      <p class="team-desc">
+        The creative force behind <span class="text-pink-400 font-semibold">PortMystery</span>,  
+        dedicated to building powerful, educational, and beautifully designed tools.
+      </p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

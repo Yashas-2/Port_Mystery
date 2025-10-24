@@ -1,0 +1,108 @@
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  .game-container {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    height: 600px;
+    background: linear-gradient(to top, #1a2a6c, #b21f1f, #fdbb2d);
+    border: 2px solid #fff;
+    border-radius: 15px;
+    overflow: hidden;
+    margin: 0 auto;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(135, 206, 235, 0.7);
+    cursor: pointer;
+    z-index: 5;
+  }
+
+  .port-item {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    background-color: rgba(0, 180, 255, 0.6);
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s ease-out, background-color 0.2s;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2), inset 0 0 10px rgba(255,255,255,0.5);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  }
+
+  .port-item.dangerous {
+    background-color: rgba(255, 80, 80, 0.7);
+  }
+
+  .port-item:hover {
+    transform: scale(1.1);
+  }
+
+  .port-item.popping {
+    animation: pop 0.3s ease-out forwards;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  .game-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    z-index: 20;
+  }
+
+  .game-overlay button {
+    margin-top: 20px;
+    padding: 15px 40px;
+    font-size: 1.5rem;
+    font-family: 'Fredoka One', cursive;
+    background: linear-gradient(90deg, #ff7e5f, #feb47b);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .game-overlay button:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  .health-bar-container {
+    width: 200px;
+    height: 20px;
+    background-color: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid #fff;
+  }
+
+  .health-bar {
+    height: 100%;
+    width: 100%;
+    background-color: #32CD32; /* LimeGreen */
+    transition: width 0.3s ease-out, background-color 0.3s ease-out;
+  }
+
+  .health-bar.low { background-color: #FF4500; } /* OrangeRed */
+  .health-bar.medium { background-color: #FFD700; } /* Gold */
+</style>
