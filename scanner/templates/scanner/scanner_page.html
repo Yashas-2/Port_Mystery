@@ -1,11 +1,152 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block title %}Port Scanner - PortMystery{% endblock %}
 
 {% block content %}
-<div class="content-box floating-glow text-center">
-  <h2 class="text-3xl font-bold mb-6 text-indigo-300">Port Scanner</h2>
-  <p class="text-gray-400">
-    This is where the port scanner interface will go.
-  </p>
+<form id="csrf-form" style="display: none;">{% csrf_token %}</form>
+<div class="container mx-auto px-4 py-8">
+    <div class="bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-lg shadow-lg p-8 floating-glow">
+        <h2 class="text-4xl font-bold text-center text-indigo-300 mb-6">Port Scanner</h2>
+        
+        <div class="max-w-2xl mx-auto">
+            <div class="relative">
+                <input type="text" id="target-input" class="w-full bg-gray-900 text-white border-2 border-indigo-500 rounded-full py-3 px-6 focus:outline-none focus:border-teal-400 transition-colors" placeholder="Enter a domain or IP address (e.g., google.com)">
+                <button id="scan-button" class="absolute right-2 top-1/2 -translate-y-1/2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-full transition-transform transform hover:scale-105">
+                    Start Scan
+                </button>
+            </div>
+            <div id="loading-indicator" class="text-center mt-6 hidden">
+                <div class="spinner"></div>
+                <p class="text-teal-400 mt-2">Scanning in progress...</p>
+            </div>
+            <div id="error-message" class="text-center mt-6 text-red-400"></div>
+        </div>
+    </div>
+
+    <div id="results-container" class="mt-8 bg-gray-800 bg-opacity-50 backdrop-blur-md rounded-lg shadow-lg p-8 hidden floating-glow">
+        <h3 class="text-3xl font-bold text-center text-indigo-300 mb-6">Scan Results</h3>
+        <table class="w-full text-left text-gray-300">
+            <thead>
+                <tr class="border-b border-indigo-400">
+                    <th class="py-3 px-4">Port</th>
+                    <th class="py-3 px-4">Service</th>
+                    <th class="py-3 px-4">Risk</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4">Recommendation</th>
+                </tr>
+            </thead>
+            <tbody id="results-body">
+                <!-- Results will be injected here by JavaScript -->
+            </tbody>
+        </table>
+    </div>
 </div>
+
+<style>
+.spinner {
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top: 4px solid #2dd4bf; /* teal-400 */
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const scanButton = document.getElementById('scan-button');
+    const targetInput = document.getElementById('target-input');
+    const loadingIndicator = document.getElementById('loading-indicator');
+    const errorMessage = document.getElementById('error-message');
+    const resultsContainer = document.getElementById('results-container');
+    const resultsBody = document.getElementById('results-body');
+
+    scanButton.addEventListener('click', function() {
+        const target = targetInput.value.trim();
+        if (!target) {
+            errorMessage.textContent = 'Please enter a target domain or IP address.';
+            return;
+        }
+
+        // Clear previous results and errors
+        errorMessage.textContent = '';
+        resultsBody.innerHTML = '';
+        resultsContainer.classList.add('hidden');
+        loadingIndicator.classList.remove('hidden');
+
+        const csrfToken = document.querySelector('#csrf-form [name="csrfmiddlewaretoken"]').value;
+
+        fetch("{% url 'scanner:api_scan' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ target: target })
+        })
+        .then(response => {
+            if (!response.ok) {
+                return response.json().then(err => {
+                    throw new Error(err.error || 'Network response was not ok.');
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            loadingIndicator.classList.add('hidden');
+            if (data.error) {
+                errorMessage.textContent = data.error;
+            } else if (data.length === 0) {
+                errorMessage.textContent = 'No open ports found among the common ports scanned.';
+            } else {
+                resultsContainer.classList.remove('hidden');
+                data.forEach(result => {
+                    const row = `
+                        <tr class="border-b border-gray-700 hover:bg-gray-700 transition-colors">
+                            <td class="py-3 px-4">${result.port}</td>
+                            <td class="py-3 px-4">${result.service}</td>
+                            <td class="py-3 px-4">
+                                <span class="px-3 py-1 rounded-full text-sm font-semibold ${getRiskClass(result.risk)}">
+                                    ${result.risk}
+                                </span>
+                            </td>
+                            <td class="py-3 px-4">${result.status}</td>
+                            <td class="py-3 px-4">${result.fix}</td>
+                        </tr>
+                    `;
+                    resultsBody.innerHTML += row;
+                });
+            }
+        })
+        .catch(error => {
+            loadingIndicator.classList.add('hidden');
+            errorMessage.textContent = '⚠️ Network error or invalid response. Check your input or try again.';
+            console.error('Error:', error);
+        });
+    });
+
+    function getRiskClass(risk) {
+        switch (risk.toLowerCase()) {
+            case 'critical':
+                return 'bg-red-600 text-white';
+            case 'dangerous':
+                return 'bg-orange-500 text-white';
+            case 'medium':
+                return 'bg-yellow-500 text-black';
+            case 'low':
+                return 'bg-green-500 text-white';
+            default:
+                return 'bg-gray-600 text-white';
+        }
+    }
+});
+</script>
 {% endblock %}

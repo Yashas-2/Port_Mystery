@@ -47,7 +47,7 @@ VULNERABILITY_SCENARIOS = {
         ]
     },
     80: {
-        "status": "Middle",
+        "status": "Medium",
         "score": 15,
         "vulnerabilities": [
             {
